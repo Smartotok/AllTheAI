@@ -14,6 +14,7 @@ button { cursor: pointer; }
 .app-shell {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: 100%;
   background: #0d0e10;
   overflow: hidden;
@@ -120,6 +121,7 @@ button { cursor: pointer; }
   display: grid;
   grid-template-rows: 58px minmax(0, 1fr) auto;
   min-width: 0;
+  min-height: 0;
   background:
     radial-gradient(circle at 50% 20%, rgba(216, 229, 138, .025), transparent 28%),
     #0d0e10;
@@ -162,7 +164,13 @@ button { cursor: pointer; }
 }
 .icon-button:hover { background: #1d1e21; color: #f0f0ed; }
 
-.conversation { min-height: 0; overflow-y: auto; }
+.conversation {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
 .empty-state {
   width: min(720px, calc(100% - 40px));
   margin: 0 auto;
