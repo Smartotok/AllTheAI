@@ -117,10 +117,18 @@ function App() {
     [chats, activeId]
   )
 
-  useEffect(() => localStorage.setItem('neura-chats', JSON.stringify(chats)), [chats])
-  useEffect(() => localStorage.setItem('neura-active', activeId), [activeId])
-  useEffect(() => localStorage.setItem('neura-config', JSON.stringify(config)), [config])
-  useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [activeChat?.messages, busy])
+  useEffect(() => {
+    localStorage.setItem('neura-chats', JSON.stringify(chats))
+  }, [chats])
+  useEffect(() => {
+    localStorage.setItem('neura-active', activeId)
+  }, [activeId])
+  useEffect(() => {
+    localStorage.setItem('neura-config', JSON.stringify(config))
+  }, [config])
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [activeChat?.messages, busy])
 
   function createChat() {
     const id = crypto.randomUUID()
