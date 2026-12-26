@@ -1,0 +1,33 @@
+name: Build AI Switcher APK
+on:
+  push:
+    branches: [ai-switcher]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Create Android project
+        run: |
+          mkdir -p build/www && cp index.html build/www/ && cd build
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/android@8 @capacitor/cli@8
+          npx cap init "AI Switcher" com.smartotok.aiswitcher --web-dir www
+          npx cap add android
+      - name: Build APK
+        run: cd build/android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-switcher-apk
+          path: build/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
