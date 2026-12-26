@@ -35,7 +35,7 @@ dialog a{color:var(--acc)}
 <form id="form"><textarea id="text" rows="2" placeholder="Сообщение"></textarea><button class="main" id="send">➤</button></form>
 <dialog id="dlg">
   <b>Ключи и модели</b>
-  <p style="font-size:13px;color:var(--mut)">Ключи хранятся только в этом браузере. Порядок переключения: сверху вниз.</p>
+  <p style="font-size:13px;color:var(--mut)">Ключи необязательны и хранятся только на этом устройстве. Порядок переключения: сверху вниз.</p>
   <div id="fields"></div>
   <div class="row"><button class="main" id="save">Сохранить</button></div>
 </dialog>
@@ -43,7 +43,8 @@ dialog a{color:var(--acc)}
 const P = [
   {id:'gemini', name:'Gemini', model:'gemini-3.8-flash', site:'https://aistudio.google.com/apikey'},
   {id:'groq', name:'Groq', model:'openai/gpt-oss-120b', site:'https://console.groq.com/keys', url:'https://api.groq.com/openai/v1/chat/completions'},
-  {id:'openrouter', name:'OpenRouter', model:'openrouter/free', site:'https://openrouter.ai/keys', url:'https://openrouter.ai/api/v1/chat/completions'}
+  {id:'openrouter', name:'OpenRouter', model:'openrouter/free', site:'https://openrouter.ai/keys', url:'https://openrouter.ai/api/v1/chat/completions'},
+  {id:'llm7', name:'LLM7 (без ключа)', model:'default', site:'https://token.llm7.io', url:'https://api.llm7.io/v1/chat/completions', anon:'unused'}
 ];
 const $ = id => document.getElementById(id);
 const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
@@ -84,13 +85,12 @@ async function ask(p, key, model, history){
 }
 
 async function reply(){
-  const ready = P.filter(p => cfg[p.id]?.key);
-  if (!ready.length){ add('note','Добавьте хотя бы один ключ в разделе «Ключи».'); return false }
+  const ready = P.filter(p => cfg[p.id]?.key || p.anon);
   const free = ready.filter(p => !(cool[p.id] > Date.now()));
   for (const p of (free.length ? free : ready)){
     const model = cfg[p.id].model || p.model;
     try {
-      const out = await ask(p, cfg[p.id].key, model, chat);
+      const out = await ask(p, cfg[p.id]?.key || p.anon, model, chat);
       chat.push({role:'assistant', content:out, by:`${p.name} · ${model}`});
       store('chat', chat); render(); return true;
     } catch (e){
@@ -130,7 +130,6 @@ $('save').onclick = () => {
   store('cfg', cfg); cool = {}; $('dlg').close();
 };
 render();
-if (!P.some(p => cfg[p.id]?.key)) $('open').onclick();
 </script>
 </body>
 </html>
